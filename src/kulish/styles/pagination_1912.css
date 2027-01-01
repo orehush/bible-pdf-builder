@@ -1,0 +1,49 @@
+/* Printed folios follow the 1912 running headers. */
+.old-testament { counter-reset: page 5; }
+.new-testament { counter-reset: page 3; }
+.old-testament .verse-line { margin-bottom: .10mm; }
+#print-book-GEN .book-heading-band { padding-top: 25mm; }
+#print-book-MAT .book-heading-band { padding-top: 34mm; }
+#print-book-GEN .verse-line { margin-bottom: .11mm; }
+#print-book-LEV .verse-line,
+#print-book-NUM .verse-line,
+#print-book-DEU .verse-line,
+#print-book-JOS .verse-line,
+#print-book-JDG .verse-line { margin-bottom: .055mm; }
+#print-book-JOB,
+#print-book-PSA,
+#print-book-PRO { line-height: 1.055; }
+#print-book-JOB .verse-line,
+#print-book-PSA .verse-line,
+#print-book-PRO .verse-line { margin-bottom: .06mm; }
+#print-book-ISA .verse-line,
+#print-book-JER .verse-line { margin-bottom: .15mm; }
+#print-book-MRK .verse-line { margin-bottom: .11mm; }
+#print-book-JHN .verse-line { margin-bottom: .18mm; }
+#print-book-ACT .verse-line { margin-bottom: .18mm; }
+#print-book-HEB .verse-line,
+#print-book-1PE .verse-line,
+#print-book-JAS .verse-line { margin-bottom: .10mm; }
+#print-book-LEV,
+#print-book-NUM,
+#print-book-DEU { line-height: 1.063; }
+
+/* Psalm 60 retains both source verse numbers and anchors. */
+.psalm-heading,
+#PSA-60-1,
+[id="PSA-60-2."] {
+    font-size: 6.6pt;
+    line-height: 1.07;
+    font-weight: bold;
+    text-align: center;
+    text-align-last: center;
+    margin: 0 0 .78mm;
+    break-inside: avoid;
+    break-after: avoid;
+}
+
+.verse-line + .psalm-heading { margin-top: 1.1mm; }
+
+#print-book-PSA .chapter-start { margin: 1.75mm 0 .35mm; }
+/* Keep the original divider size and the following book on its printed page. */
+#print-book-PRO .book-separator { margin: .8mm 4mm 0; }

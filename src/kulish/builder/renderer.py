@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 
 from .config import FOOTNOTE_SYMBOL_RE, OLD_TESTAMENT_CODES, TITLE_OVERRIDES, FOOTNOTE_CARRY_TO_NEXT_BOOK, BOOK_HEADING_LAYOUT
 from .print_profiles import css_values
+from .psalm_headings import split_heading
 from .templates import (
     DOCUMENT_TEMPLATE,
     FRONT_MATTER_TEMPLATE,
@@ -137,7 +138,9 @@ def title_footnote(book: Tag) -> tuple[str, str] | None:
     return parse_footnote(footnote.get_text(" ", strip=True))
 
 
-def render_verse(code: str, title: str, chapter_no: str, verse_no: str, text_html: str) -> str:
+def render_verse(
+    code: str, title: str, chapter_no: str, verse_no: str, text_html: str, *, dropcap: bool = True
+) -> str:
     marker = (
         f'<span class="chapter-page-marker" '
         f'data-book="{html.escape(title, quote=True)}" '
@@ -147,7 +150,8 @@ def render_verse(code: str, title: str, chapter_no: str, verse_no: str, text_htm
     )
 
     if verse_no == "1":
-        text_html = wrap_first_letter(text_html)
+        if dropcap:
+            text_html = wrap_first_letter(text_html)
         return (
             f'<div class="verse-line first-verse" id="{code}-{chapter_no}-{verse_no}" '
             f'data-book-title="{html.escape(title, quote=True)}" data-chapter="{chapter_no}">'
@@ -162,8 +166,9 @@ def render_verse(code: str, title: str, chapter_no: str, verse_no: str, text_htm
     )
 
 
-def render_book(book: Tag, *, first_in_testament: bool = False) -> str:
+def render_book(book: Tag, *, first_in_testament: bool = False, profile: str = "standard") -> str:
     code = book_code(book)
+    psalter = profile == "1912" and code == "PSA"
     title = book_title(book)
     note = title_footnote(book)
 
@@ -251,7 +256,15 @@ def render_book(book: Tag, *, first_in_testament: bool = False) -> str:
                 continue
             if "p" in classes:
                 for verse_no, text_html in split_paragraph_into_verses(child):
-                    verse_html = render_verse(code, title, chapter_no, verse_no, text_html)
+                    after = ""
+                    if psalter:
+                        before, text_html, after = split_heading(chapter_no, verse_no, text_html)
+                        if before:
+                            output.append(f'<div class="psalm-heading">{before}</div>')
+                    verse_html = render_verse(
+                        code, title, chapter_no, verse_no, text_html,
+                        dropcap=not (psalter and chapter_no == "60"),
+                    )
                     if pending_title_note:
                         verse_html = verse_html.replace(
                             '<span class="verse-text">',
@@ -260,6 +273,8 @@ def render_book(book: Tag, *, first_in_testament: bool = False) -> str:
                         )
                         pending_title_note = ""
                     output.append(verse_html)
+                    if after:
+                        output.append(f'<div class="psalm-heading">{after}</div>')
             elif "s" in classes:
                 source_heading = clean_spaces(child.get_text(" ", strip=True))
                 if source_heading:
@@ -271,8 +286,11 @@ def render_book(book: Tag, *, first_in_testament: bool = False) -> str:
     return "".join(output)
 
 
-def render_testament_books(books: list[Tag]) -> str:
-    rendered = [render_book(book, first_in_testament=(i == 0)) for i, book in enumerate(books)]
+def render_testament_books(books: list[Tag], *, profile: str = "standard") -> str:
+    rendered = [
+        render_book(book, first_in_testament=(i == 0), profile=profile)
+        for i, book in enumerate(books)
+    ]
     codes = [book_code(book) for book in books]
 
     for source, setting in FOOTNOTE_CARRY_TO_NEXT_BOOK.items():
@@ -393,6 +411,9 @@ def render_new_testament_frontmatter(soup: BeautifulSoup, books: list[Tag]) -> s
 def css_with_absolute_resources(css_path: Path, profile: str = "standard") -> str:
     """Resolve relative CSS url() resources against the stylesheet location."""
     css = css_path.read_text(encoding="utf-8")
+    if profile == "1912":
+        supplement = Path(__file__).resolve().parents[1] / "styles" / "pagination_1912.css"
+        css += "\n" + supplement.read_text(encoding="utf-8")
     values = css_values(profile)
     for key, value in values.items():
         css = css.replace("{{" + key + "}}", value)
@@ -428,11 +449,11 @@ def build_html(source: Path, output: Path, css_path: Path, profile: str = "stand
     body = (
         render_frontmatter(soup, books)
         + '<div class="print-testament old-testament">'
-        + render_testament_books(old_books)
+        + render_testament_books(old_books, profile=profile)
         + "</div>"
         + render_new_testament_frontmatter(soup, books)
         + '<div class="print-testament new-testament">'
-        + render_testament_books(new_books)
+        + render_testament_books(new_books, profile=profile)
         + "</div>"
     )
 

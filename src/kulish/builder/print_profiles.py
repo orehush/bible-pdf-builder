@@ -49,6 +49,10 @@ PROFILES: dict[str, PrintProfile] = {
         110, 180, 10, 8, 13, 8, 7.5, 1.10,
         {"front_top": "13mm", "front_right": "10mm", "front_bottom": "8mm", "front_left": "10mm", "front_height": "151mm"},
     ),
+    "1912": PrintProfile(
+        110, 180, 10, 8, 13, 8, 7.5, 1.07,
+        {"front_height": "151mm", "verse_bottom": ".15mm"},
+    ),
     "large": PrintProfile(
         165, 235, 13, 12, 14, 14, 10.5, 1.14,
         {"front_title_font": "23pt", "toc_title_font": "15pt", "toc_font": "8.5pt",
@@ -97,7 +101,7 @@ def css_values(profile_name: str) -> dict[str, str]:
     # Profile-specific values take precedence over derived defaults.
     values.update(p.overrides)
     # Front matter uses symmetric margins, independent of page parity.
-    if profile_name != "standard":
+    if profile_name not in {"standard", "1912"}:
         values.update({
             "front_top": f"{p.top_mm:g}mm",
             "front_bottom": f"{p.bottom_mm:g}mm",

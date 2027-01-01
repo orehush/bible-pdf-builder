@@ -11,6 +11,7 @@ scripts = { kulish-render-html = "kulish.scripts.render_html:main", kulish-rende
 [tool.poetry]
 packages = [{ include = "kulish", from = "src" }]
 include = [
+    { path = "src/kulish/styles/pagination_1912.css", format = ["sdist", "wheel"] },
     { path = "src/kulish/styles/styles.css", format = ["sdist", "wheel"] },
     { path = "src/kulish/styles/book_divider.svg", format = ["sdist", "wheel"] },
     { path = "src/kulish/styles/hyph-uk.pat", format = ["sdist", "wheel"] },
