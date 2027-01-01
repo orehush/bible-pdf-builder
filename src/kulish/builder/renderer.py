@@ -393,6 +393,9 @@ def render_new_testament_frontmatter(soup: BeautifulSoup, books: list[Tag]) -> s
 def css_with_absolute_resources(css_path: Path, profile: str = "standard") -> str:
     """Resolve relative CSS url() resources against the stylesheet location."""
     css = css_path.read_text(encoding="utf-8")
+    if profile == "1912":
+        supplement = Path(__file__).resolve().parents[1] / "styles" / "pagination_1912.css"
+        css += "\n" + supplement.read_text(encoding="utf-8")
     values = css_values(profile)
     for key, value in values.items():
         css = css.replace("{{" + key + "}}", value)

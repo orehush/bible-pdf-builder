@@ -14,6 +14,8 @@ help:
 	  '  make / make help         Show this command list' \
 	  '  make kulish-render-html  Generate print-ready HTML' \
 	  '  make kulish-render-pdf   Generate HTML and PDF (requires PrinceXML)' \
+	  '  make kulish-render-1912-html  Generate HTML with 1912 pagination' \
+	  '  make kulish-render-1912-pdf   Generate 110x180 mm Bible with 1912 pagination' \
 	  '  make kulish-render-large-pdf   Generate 165x235 mm Bible' \
 	  '  make kulish-render-pocket-pdf  Generate 80x130 mm Bible' \
 	  '' \
@@ -48,3 +50,10 @@ kulish-render-pocket-html:
 
 kulish-render-pocket-pdf:
 	$(MAKE) kulish-render-pdf KULISH_PROFILE=pocket-size KULISH_HTML_OUTPUT=html/kulish_bible_pocket.html KULISH_PDF_OUTPUT=pdf/kulish_bible_pocket.pdf
+
+.PHONY: kulish-render-1912-html kulish-render-1912-pdf
+kulish-render-1912-html:
+	$(MAKE) kulish-render-html KULISH_PROFILE=1912 KULISH_HTML_OUTPUT=html/kulish_bible_1912.html
+
+kulish-render-1912-pdf:
+	$(MAKE) kulish-render-pdf KULISH_PROFILE=1912 KULISH_HTML_OUTPUT=html/kulish_bible_1912.html KULISH_PDF_OUTPUT=pdf/kulish_bible_1912.pdf
