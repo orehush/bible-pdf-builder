@@ -27,3 +27,23 @@
 #print-book-LEV,
 #print-book-NUM,
 #print-book-DEU { line-height: 1.063; }
+
+/* Psalm 60 retains both source verse numbers and anchors. */
+.psalm-heading,
+#PSA-60-1,
+[id="PSA-60-2."] {
+    font-size: 6.6pt;
+    line-height: 1.07;
+    font-weight: bold;
+    text-align: center;
+    text-align-last: center;
+    margin: 0 0 .78mm;
+    break-inside: avoid;
+    break-after: avoid;
+}
+
+.verse-line + .psalm-heading { margin-top: 1.1mm; }
+
+#print-book-PSA .chapter-start { margin: 1.75mm 0 .35mm; }
+/* Keep the original divider size and the following book on its printed page. */
+#print-book-PRO .book-separator { margin: .8mm 4mm 0; }
