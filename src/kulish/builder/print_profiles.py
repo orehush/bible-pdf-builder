@@ -101,7 +101,7 @@ def css_values(profile_name: str) -> dict[str, str]:
     # Profile-specific values take precedence over derived defaults.
     values.update(p.overrides)
     # Front matter uses symmetric margins, independent of page parity.
-    if profile_name != "standard":
+    if profile_name not in {"standard", "1912"}:
         values.update({
             "front_top": f"{p.top_mm:g}mm",
             "front_bottom": f"{p.bottom_mm:g}mm",

@@ -10,6 +10,7 @@ class Profile1912Tests(unittest.TestCase):
     def test_pagination_and_typography(self):
         css = css_with_absolute_resources(STYLES, "1912")
         self.assertIn("size: 110mm 180mm", css)
+        self.assertIn("margin: 13mm 10mm 8mm 10mm;", css)
         self.assertIn("line-height: 1.07;", css)
         self.assertIn(".old-testament { counter-reset: page 5;", css)
         self.assertIn(".new-testament { counter-reset: page 3;", css)
